@@ -282,39 +282,6 @@ module Ruboto
               end
             end
 
-            mode 'interface' do
-              include Ruboto::Util::Build
-
-              argument('interface') {
-                required
-                description 'the Android Interface that you want to implement (e.g., package.Interface).'
-              }
-
-              option('name') {
-                required
-                argument :required
-                description 'name of the class (and file) that will implement the interface. Should be CamelCase'
-              }
-
-              option('package') {
-                argument :required
-                description 'package for the new class (if not specified, uses project package)'
-              }
-
-              option('force') {
-                argument :required
-                validate { |i| %w(include exclude).include?(i) }
-                description "force added and deprecated interfaces (values: 'include' or 'exclude')"
-              }
-
-              def run
-                # FIXME(uwe):  DEPRECATED!  Remove before Ruboto version 1.0.0.
-                puts "\nThe use of \"ruboto gen interface\" has been deprecated.  Please use\n\n    ruboto gen subclass\n\ninstead.\n\n"
-                generate_inheriting_file 'Class', params['name'].value
-                generate_subclass_or_interface %w(interface name package force).inject({}) { |h, i| h[i.to_sym] = params[i].value; h }
-              end
-            end
-
             mode 'core' do
               include Ruboto::Util::Build
 
