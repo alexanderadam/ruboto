@@ -397,9 +397,12 @@ module Ruboto
       end
 
       def reconfigure_jruby_libs(jruby_version)
-        # AGP handles shrinking + dex on JRuby 10+, so the legacy javac/jar
-        # surgery below is a no-op (and breaks against JRuby internals).
-        if Gem::Version.new(jruby_version.to_s.tr('-', '.')) >= Gem::Version.new('10.0.0.0')
+        # AGP handles shrinking + dex on modern JRuby, so the legacy javac/jar
+        # surgery below is a no-op. It also breaks against JRuby >= 9.4:
+        # PosixShim#errno became a private ThreadLocal<Errno>, so the
+        # overrides_below_24/OpenFile.java rewrite no longer compiles
+        # ("errno has private access", "Errno cannot be converted to ThreadLocal<Errno>").
+        if Gem::Version.new(jruby_version.to_s.tr('-', '.')) >= Gem::Version.new('9.4.0.0')
           return
         end
         reconfigure_jruby_core(jruby_version)
