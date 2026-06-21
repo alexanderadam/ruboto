@@ -162,10 +162,13 @@ module Ruboto
       end
 
       def update_jruby(force, version, explicit = false)
+        gradle_project = File.exist?('build.gradle') || File.exist?('settings.gradle')
         installed_jruby_core = Dir.glob('libs/jruby-core-*.jar')[0]
         installed_jruby_stdlib = Dir.glob('libs/jruby-stdlib-*.jar')[0]
 
-        unless force || (installed_jruby_core && installed_jruby_stdlib)
+        # Gradle projects can start with an empty libs/; only the legacy Ant
+        # layout needs both jars present before we'll touch anything.
+        unless force || gradle_project || (installed_jruby_core && installed_jruby_stdlib)
           puts "Cannot find existing jruby jars in libs. Make sure you're in the root directory of your app." if explicit
           return false
         end
@@ -192,22 +195,28 @@ module Ruboto
           puts "New jruby version: #{new_jruby_version}"
         end
 
+        FileUtils.mkdir_p 'libs'
         copier = AssetCopier.new Ruboto::ASSETS, File.expand_path('.')
         log_action("Removing #{installed_jruby_core}") { File.delete *Dir.glob('libs/jruby-core-*.jar') } if installed_jruby_core
         log_action("Removing #{installed_jruby_stdlib}") { File.delete *Dir.glob('libs/jruby-stdlib-*.jar') } if installed_jruby_stdlib
         log_action("Copying #{JRubyJars::core_jar_path} to libs") { FileUtils.cp JRubyJars::core_jar_path, "libs/jruby-core-#{new_jruby_version}.jar" }
+        log_action("Copying #{JRubyJars::stdlib_jar_path} to libs") { FileUtils.cp JRubyJars::stdlib_jar_path, "libs/jruby-stdlib-#{new_jruby_version}.jar" }
 
-        unless File.read('project.properties') =~ /^dex.force.jumbo=/
-          log_action('Setting JUMBO dex file format') do
-            File.open('project.properties', 'a') { |f| f << "dex.force.jumbo=true\n" }
+        # project.properties + dx.jar/dexmaker only exist on the old Ant path.
+        # Gradle handles dexing via AGP; skip both there.
+        unless gradle_project
+          unless File.read('project.properties') =~ /^dex.force.jumbo=/
+            log_action('Setting JUMBO dex file format') do
+              File.open('project.properties', 'a') { |f| f << "dex.force.jumbo=true\n" }
+            end
           end
-        end
 
-        log_action("Copying #{DX_JAR} to libs") do
-          copier.copy 'libs'
-        end
+          log_action("Copying #{DX_JAR} to libs") do
+            copier.copy 'libs'
+          end
 
-        reconfigure_jruby_libs(new_jruby_version)
+          reconfigure_jruby_libs(new_jruby_version)
+        end
 
         puts "JRuby version is now: #{new_jruby_version}"
         true
@@ -422,6 +431,11 @@ module Ruboto
       end
 
       def reconfigure_jruby_libs(jruby_version)
+        # AGP handles shrinking + dex on JRuby 10+, so the legacy javac/jar
+        # surgery below is a no-op (and breaks against JRuby internals).
+        if Gem::Version.new(jruby_version.to_s.tr('-', '.')) >= Gem::Version.new('10.0.0.0')
+          return
+        end
         reconfigure_jruby_core(jruby_version)
         reconfigure_jruby_stdlib(jruby_version)
         reconfigure_dx_jar
