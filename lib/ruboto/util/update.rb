@@ -151,10 +151,6 @@ module Ruboto
           EOF
           ant_script = File.read('build.xml')
 
-          # FIXME(uwe): Remove when we stop support for updating from Ruboto 0.8.1 and older
-          ant_script.gsub!(/\s*<!-- BEGIN added by ruboto(?:-core)? -->.*?<!-- END added by ruboto(?:-core)? -->\s*/m, '')
-          # EMXIF
-
           ant_script.gsub!(/\s*<!-- BEGIN added by Ruboto -->.*?<!-- END added by Ruboto -->\s*/m, '')
           raise 'Bad ANT script' unless ant_script.gsub!(/\s*(<\/project>)/, "\n\n#{run_tests_override}\n\n\\1")
           File.open('build.xml', 'w') { |f| f << ant_script }
@@ -241,17 +237,7 @@ module Ruboto
       end
 
       def update_dx_jar(force=nil)
-        # FIXME(uwe): Remove when we stop updating from Ruboto 0.8.1 and older.
-        FileUtils.rm(Dir['libs/dexmaker*.jar'])
-        # EMXIF
-
         jar_file = Dir.glob("libs/#{DX_JAR}")[0]
-
-        # FIXME(uwe): Remove when we stop updating from Ruboto 0.10.0 and older.
-        jruby_present = !!Dir.glob('libs/jruby-core-*.jar')[0]
-        log_action("Removing #{jar_file}") { File.delete jar_file } if jar_file && !jruby_present
-        # EMXIF
-
         return if !jar_file && !force
 
         copier = AssetCopier.new Ruboto::ASSETS, File.expand_path('.')
@@ -302,32 +288,12 @@ module Ruboto
             subclass_name, class_name = $1, $2
             puts "Regenerating #{class_name} #{subclass_name}"
             generate_inheriting_file(class_name, subclass_name, verify_package)
-
-            # FIXME(uwe): Remove when we stop supporting upgrading from ruboto 0.7.0 and ruboto 0.8.0
-            if old_version == '0.7.0' || old_version == '0.8.0'
-              puts "Ruboto version #{old_version.inspect} detected."
-              script_file = File.expand_path("#{SCRIPTS_DIR}/#{underscore(subclass_name)}.rb")
-              puts "Adding explicit super call in #{script_file}"
-              script_content = File.read(script_file)
-              script_content.gsub! /^(\s*)(def on_(?:create\(bundle\)|start|resume|pause|destroy)\n)/, "\\1\\2\\1  super\n"
-              File.open(script_file, 'w') { |of| of << script_content }
-            end
-            # EMXIF
-
           elsif source_code =~ /^\/\/ Generated Ruboto subclass with method base "(.*?)".*^\s*package\s+(\S+?)\s*;.*public\s+class\s+(\S+?)\s+extends\s+(.*?)\s*(?:implements\s+org.ruboto.RubotoComponent\s*)?\{/m
             method_base, package, subclass_name, class_name = $1, $2, $3, $4
             puts "Regenerating subclass #{package}.#{subclass_name}"
             generate_inheriting_file 'Class', subclass_name
             generate_subclass_or_interface(:package => package, :template => 'InheritingClass', :class => class_name,
                 :name => subclass_name, :method_base => method_base, :force => force)
-            # FIXME(uwe): Remove when we stop updating from Ruboto 0.7.0 and older
-          elsif source_code =~ /^\s*package\s+(\S+?)\s*;.*public\s+class\s+(\S+?)\s+extends\s+(.*?)\s\{.*^\s*private Object\[\] callbackProcs = new Object\[\d+\];/m
-            package, subclass_name, class_name = $1, $2, $3
-            puts "Regenerating subclass #{package}.#{subclass_name}"
-            generate_inheriting_file 'Class', subclass_name
-            generate_subclass_or_interface(:package => package, :template => 'InheritingClass', :class => class_name,
-                :name => subclass_name, :method_base => 'on', :force => force)
-            # EMXIF
           end
         end
       end
