@@ -1,185 +1,135 @@
 # Ruboto 2
 
-Ruboto 2 is a redesign based on an [Android Studio](https://developer.android.com/studio/) workflow.
-This means that the JRuby and Ruboto components will integrate into the standard gradle tooling used by
-regular Android Studio projects.
+Ruboto 2 is a redesign based on a modern Android Gradle workflow.
+JRuby and the Ruboto components integrate into the standard gradle tooling used
+by regular Android projects.
+
+## Modernization notes (2.0.0.dev)
+
+The 2.x line targets a current Android toolchain. If you remember the old
+Ant + JRuby 1.7 days, almost everything below is different.
+
+  * JRuby 10.1.0.0 (was JRuby 1.7 / 9.x)
+  * Temurin 25.0.3+9.0 LTS (was JDK 7 / 8)
+  * Android Gradle Plugin 9.2.1 (Ant is gone)
+  * Gradle 9.6.0
+  * compileSdk / targetSdk 36, build-tools 36.0.0, minSdk 28
+  * AGP 9 rejects `<uses-sdk>` in `AndroidManifest.xml`. SDK levels live in
+    `defaultConfig` in `app/build.gradle` now.
+  * `ruboto gen app` generates a Gradle project. No more Ant `build.xml`.
+
+Two rough edges to know about while the dust settles:
+
+  * `ruboto gen app` does not yet drop a gradle wrapper into the project.
+    After running it, `cd` into the app and run
+    `gradle wrapper --gradle-version 9.6.0` once. Tracked in issue #12.
+  * `ruboto gen app --with-jruby` does not auto-invoke `update_jruby`.
+    Run `ruboto gen jruby <version>` separately after gen. Tracked in
+    issue #13.
+
+## Prerequisites
+
+  * Temurin 25 (or any JDK 25 build). `java -version` should say 25.
+  * Android SDK with platform 36 and build-tools 36.0.0 installed.
+    `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) pointing at it.
+  * Gradle 9.6.0 on your `PATH` (only needed once, to bootstrap the wrapper).
+  * JRuby 10.1.0.0. A `.ruby-version` containing `jruby-10.1.0.0` is the
+    easiest way if you use a Ruby version manager.
 
 ## Starting a new Ruboto project
 
-* Download and install [Android studio](https://developer.android.com/studio/).
+Generate the project with `ruboto gen app`:
 
-* Choose "Create New Project" in the startup screen.
-  * Choose "Phone and Tablet" and "No Activity" for the project template.
-  * Choose "Java" for your language and "Minimum SDK" should be "**API 27: Android 8.1 (Oreo)**" or higher.
+```bash
+ruboto gen app --package com.example.hello --name Hello --target android-36
+```
 
-* Add a **jcenter** to the `dependencyResolutionManagement/repositories` section of your `settings.gradle` file:
-  ```groovy
-  dependencyResolutionManagement {
-      ...
-      repositories {
-          ...
-          jcenter()
-      }
-  }
-  ```
+This lays down a Gradle project under `./Hello` with the Ruboto runtime
+wired in. Then bootstrap the gradle wrapper (see caveat above):
 
-* Add the these dependencies to your `app/build.gradle` file:
-  ```groovy
-  dependencies {
-    ...
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'com.linkedin.dexmaker:dexmaker:2.19.1'
-    implementation 'me.qmx.jitescript:jitescript:0.4.1'
-    implementation 'com.jakewharton.android.repackaged:dalvik-dx:7.1.0_r7'
-  }
-  ```
+```bash
+cd Hello
+gradle wrapper --gradle-version 9.6.0
+```
 
-* Add `gems.rb` file:
-  ```ruby
-  source 'https://rubygems.org/'
+Pull in JRuby. Pick the version you want:
 
-  gem 'ruboto', '~>2.0.dev', git: 'https://github.com/ruboto/ruboto.git'
-  ```
+```bash
+ruboto gen jruby 10.1.0.0
+```
 
-* Ensure you are using JRuby on the command line
+Build and install:
 
-  Create a `.ruby-version` file:
-  ```text
-    jruby
-  ```
+```bash
+./gradlew assembleDebug
+./gradlew installDebug
+```
 
-* Initialize Ruboto:
-  ```shell
-  jruby -S bundle
-  jruby -S bundle exec ruboto init
-  ```
+That should put a `Hello` app on a connected device or emulator running
+Android 9 (API 28) or newer.
 
-  This will copy the core files to your project.
+### Using `gems.rb` for app dependencies
 
+Add an `app/gems.rb` for the gems your app needs at runtime:
 
-* Add `app/gems.rb`
-  ```ruby
-  source 'https://rubygems.org/'
+```ruby
+source 'https://rubygems.org/'
 
-  gem 'activerecord', '~>7.0'
-  gem 'activerecord-jdbc-adapter', '~>70.1'
-  gem 'sqldroid', '~>1.0'
-  ```
+gem 'activerecord', '~>7.0'
+gem 'activerecord-jdbc-adapter', '~>70.1'
+gem 'sqldroid', '~>1.0'
+```
 
-* Add `app/update_jruby_jar.sh`:
-  ```shell
-  #!/usr/bin/env bash
-  set -e
+Then bundle them into the app:
 
-  VERSION="9.4.2.0"
-  FULL_VERSION="${VERSION}"
-  # FULL_VERSION="${VERSION}-SNAPSHOT" # Uncomment to use a local snapshot
-  # FULL_VERSION="${VERSION}-20190822.050313-17" # Uncomment to use a remote snapshot
-  JAR_FILE="jruby-complete-${FULL_VERSION}.jar"
-  DOWNLOAD_DIR="$HOME/Downloads"
-  DOWNLOADED_JAR="${DOWNLOAD_DIR}/${JAR_FILE}"
-  SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+```bash
+bundle exec rake bundle
+```
 
-  cd $SCRIPT_DIR
+### Adding extra activities
 
-  [ ! -d $HOME/Downloads ] && mkdir $HOME/Downloads  # Create the directory if we don't find it
-  [ ! -d ./libs ] && mkdir ./libs                    # Create the directory if we don't find it
+```bash
+bundle exec ruboto gen class Activity --name StartupActivity
+```
 
-  cd libs
-  rm -f bcpkix-jdk15on-*.jar bcprov-jdk15on-*.jar bctls-jdk15on-*.jar cparse-jruby.jar generator.jar jline-*.jar jopenssl.jar jruby-complete-*.jar parser.jar psych.jar readline.jar snakeyaml-*.jar
+Declare the new activity and the Ruboto components in
+`app/src/main/AndroidManifest.xml`:
 
-  if test -f "${DOWNLOADED_JAR}"; then
-    echo "Found downloaded JAR"
-  else
-    echo No "${DOWNLOADED_JAR}" - Downloading.
-    curl "https://oss.sonatype.org/service/local/repositories/releases/content/org/jruby/jruby-complete/${VERSION}/jruby-complete-${VERSION}.jar" -o "${DOWNLOADED_JAR}"
-  fi
-  cp ${DOWNLOADED_JAR} .
+```xml
+<activity android:name='StartupActivity' android:exported='true'>
+    <intent-filter>
+        <action android:name='android.intent.action.MAIN' />
+        <category android:name='android.intent.category.LAUNCHER' />
+        <action android:name='android.intent.action.VIEW' />
+    </intent-filter>
+</activity>
 
-  unzip -o -j ${JAR_FILE} '*.jar'
+<activity android:name='org.ruboto.RubotoActivity' />
+<activity android:name='org.ruboto.RubotoDialog'
+    android:theme='@android:style/Theme.Dialog' />
+<service
+    android:name='org.ruboto.RubotoService'
+    android:exported='false' />
+<activity
+    android:name='org.ruboto.SplashActivity'
+    android:configChanges='orientation|screenSize'
+    android:exported='false'
+    android:noHistory='true' />
+```
 
-  # FIXME(uwe): Why do we delete these files?
-  zip generator.jar -d json/ext/ByteListTranscoder.class
-  zip generator.jar -d json/ext/OptionsReader.class
-  zip generator.jar -d json/ext/Utils.class
-  zip generator.jar -d json/ext/RuntimeInfo.class
+Do NOT add a `<uses-sdk>` element. AGP 9 refuses to build if you do.
+Put `minSdkVersion`, `targetSdkVersion` and `compileSdkVersion` in
+`app/build.gradle` under `defaultConfig` instead.
 
-  cd - >/dev/null
-
-  cd src/main/java
-  find * -type f | grep "org/jruby/" | sed -e 's/\.java//g' | sort > ../../../overridden_classes.txt
-  cd - >/dev/null
-
-  while read p; do
-    unzip -Z1 libs/${JAR_FILE} | grep "$p\\.class" > classes.txt
-    unzip -Z1 libs/${JAR_FILE} | egrep "$p(\\\$[^$]+)*\\.class" >> classes.txt
-    if [[ -s classes.txt ]] ; then
-      zip -d -@ libs/${JAR_FILE} <classes.txt
-      if [[ ! "$?" == "0" ]] ; then
-        zip -d libs/${JAR_FILE} "$p\\.class"
-      fi
-    fi
-    rm classes.txt
-  done < overridden_classes.txt
-
-  rm overridden_classes.txt
-  
-  cd libs
-  rm -f digest.jar
-  cd - >/dev/null
-  ```
-
-* Make `app/update_jruby_jar.sh` executable:
-  ```shell
-    chmod u+x app/update_jruby_jar.sh
-  ```
-
-* Generate `jruby.jar`:
-  ```shell
-    app/update_jruby_jar.sh
-  ```
-
-* Generate the startup activity:
-  ```shell
-    bundle exec ruboto gen class Activity --name StartupActivity
-  ```
-
-* Add the startup activity intent filter to the new activity tag in `app/src/main/AndroidManifest.xml`:
-  ```xml
-  <activity android:name='StartupActivity' android:exported="true">
-      <intent-filter>
-          <action android:name="android.intent.action.MAIN" />
-          <category android:name="android.intent.category.LAUNCHER" />
-          <action android:name="android.intent.action.VIEW" />
-      </intent-filter>
-  </activity>
-  ```
-
-* Declare the Ruboto components and SplashActivity in `app/src/main/AndroidManifest.xml`
-  ```xml
-  <activity android:name='org.ruboto.RubotoActivity' />
-  <activity android:name='org.ruboto.RubotoDialog' android:theme='@android:style/Theme.Dialog' />
-  <service
-      android:name='org.ruboto.RubotoService'
-      android:exported='false' />
-  <activity
-      android:name='org.ruboto.SplashActivity'
-      android:configChanges='orientation|screenSize'
-      android:exported='false'
-      android:noHistory='true' />
-  ```
-
-  **Rember to sync the gradle config after the changes.**
-
- 
-* Start your app!
+Resync gradle after manifest changes if your IDE caches it.
 
 ## Updating app gems
 
-Update your `app/gems.rb` (or `app/Gemfile`) and run
-  ```shell
-  bundle exec rake bundle
-  ```
+Edit `app/gems.rb` (or `app/Gemfile`) and run:
+
+```bash
+bundle exec rake bundle
+```
 
 ## Adding Ruboto to an existing Android Studio project
 
