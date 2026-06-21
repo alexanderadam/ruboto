@@ -747,8 +747,9 @@ module Ruboto
               #  FileUtils.rm_rf dir
               #end
 
-              # Add our proxy class factory
-              android_jar = Dir["#{ANDROID_HOME.gsub("\\", '/')}/platforms/android-26/android.jar"][0]
+              # Add our proxy class factory.  Pick the highest installed platform.
+              android_jar = Dir["#{ANDROID_HOME.gsub("\\", '/')}/platforms/android-*/android.jar"]
+                  .sort_by { |p| p[/android-(\d+)/, 1].to_i }.last
 
               puts "android_jar: #{android_jar.inspect}"
 
@@ -772,8 +773,8 @@ module Ruboto
               end
               # ODOT
               sources = source_dirs.gsub(File::SEPARATOR, File::ALT_SEPARATOR || File::SEPARATOR)
-              puts "javac -source 1.7 -target 1.7 -cp #{class_path} -bootclasspath #{android_jar} -d . #{sources}"
-              `javac -source 1.7 -target 1.7 -cp #{class_path} -bootclasspath #{android_jar} -d . #{sources}`
+              puts "javac -source 1.8 -target 1.8 -cp #{class_path} -bootclasspath #{android_jar} -d . #{sources}"
+              `javac -source 1.8 -target 1.8 -cp #{class_path} -bootclasspath #{android_jar} -d . #{sources}`
               raise 'Compile failed' unless $? == 0
 
               `jar -cf ..#{File::ALT_SEPARATOR || File::SEPARATOR}#{jruby_core} .`
