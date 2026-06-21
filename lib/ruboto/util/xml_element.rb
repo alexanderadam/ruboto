@@ -209,12 +209,8 @@ module Ruboto
                         if_else(
                             "(Boolean)JRubyAdapter.runScriptlet(rubyClassName + \".instance_methods(true).any?{|m| m.to_sym == :#{snake_case_attribute}}\")",
                             ruby_call(true),
-                            # FIXME(uwe):  Can the method be unimplemented?  Is the Ruby instance always an instance of this class?
-                            #if_else(
-                            #    "(Boolean)JRubyAdapter.runScriptlet(rubyClassName + \".instance_methods(true).any?{|m| m.to_sym == :#{attribute('name')}}\")",
+                            # fall back to the original name. the ruby instance inherits from a ruboto base class that responds to lifecycle methods, so this call should resolve.
                             ruby_call,
-                        #    [super_return]
-                        #)
                         )
                     )
                 ),
