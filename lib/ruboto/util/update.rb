@@ -600,9 +600,17 @@ module Ruboto
               #  FileUtils.rm_rf dir
               #end
 
-              # Add our proxy class factory.  Pick the highest installed platform.
-              android_jar = Dir["#{ANDROID_HOME.gsub("\\", '/')}/platforms/android-*/android.jar"]
-                  .sort_by { |p| p[/android-(\d+)/, 1].to_i }.last
+              # Add our proxy class factory.  Prefer the requested target platform.
+              platforms_dir = "#{ANDROID_HOME.gsub("\\", '/')}/platforms"
+              target_level = project_api_level.to_s[/android-(\d+)/, 1]
+              requested_jar = "#{platforms_dir}/android-#{target_level}/android.jar" if target_level
+              if requested_jar && File.exist?(requested_jar)
+                android_jar = requested_jar
+              else
+                android_jar = Dir["#{platforms_dir}/android-*/android.jar"]
+                    .sort_by { |p| p[/android-(\d+)/, 1].to_i }.last
+                puts "warning: android-#{target_level} not installed, using #{android_jar}" if target_level && android_jar
+              end
 
               puts "android_jar: #{android_jar.inspect}"
 
