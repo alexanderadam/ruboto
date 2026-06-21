@@ -438,17 +438,8 @@ module Ruboto
                 description 'updates intel haxm'
             }
 
-            option('upgrade') {
-                description 'DEPRECATED:  Use --update instead'
-            }
-
             def run
               update = params['update'].value
-
-              # FIXME(uwe): Remove after Ruboto 1.5.0 is released
-              update ||= params['upgrade'].value
-              # EMXIF
-
               setup_ruboto(params['yes'].value, params['target'].values, update)
             end
           end
