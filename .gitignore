@@ -2,6 +2,7 @@
 *.gem
 .DS_Store
 /.bundle
+/.claude
 /.idea
 /.rbx
 /.vagrant
