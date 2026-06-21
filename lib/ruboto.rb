@@ -3,6 +3,7 @@ require 'fileutils'
 require 'rexml/document'
 
 require 'ruboto/util/main_fix'
+require 'ruboto/version'
 
 module Ruboto
   GEM_ROOT = File.dirname(__dir__)

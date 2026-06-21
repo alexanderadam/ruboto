@@ -46,7 +46,7 @@ module Ruboto
             def run
               path = params['path'].value || Dir.getwd
               with_jruby = params['with-jruby'].value
-              with_jruby = '10.0.4.0' unless with_jruby.is_a?(Gem::Version)
+              with_jruby = Ruboto::DEFAULT_JRUBY_VERSION unless with_jruby.is_a?(Gem::Version)
 
               root = File.expand_path(path)
 
@@ -121,7 +121,7 @@ module Ruboto
                 target = params['target'].value
                 min_sdk = params['min-sdk'].value
                 with_jruby = params['with-jruby'].value
-                with_jruby = '10.0.4.0' unless with_jruby.is_a?(Gem::Version)
+                with_jruby = Ruboto::DEFAULT_JRUBY_VERSION unless with_jruby.is_a?(Gem::Version)
 
                 target_level = target[API_NUMBER_PATTERN]
                 min_sdk_level = min_sdk.to_s[/\d+/]
