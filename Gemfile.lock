@@ -3,9 +3,9 @@ PATH
   specs:
     ruboto (2.0.0.dev)
       main (~> 6.0)
-      rake (>= 11.3, < 13)
+      rake (>= 11.3, < 14)
       rexml (~> 3.2)
-      rubyzip (~> 1.0)
+      rubyzip (>= 1.0, < 4)
 
 GEM
   remote: http://rubygems.org/
