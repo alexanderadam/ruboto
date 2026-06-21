@@ -199,7 +199,7 @@ module Ruboto
           f << <<~GRADLE
             // Top-level build file
             plugins {
-                id 'com.android.application' version '8.9.0' apply false
+                id 'com.android.application' version '9.2.1' apply false
             }
           GRADLE
         end
@@ -301,7 +301,6 @@ module Ruboto
           f << <<~XML
             <?xml version="1.0" encoding="utf-8"?>
             <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-                <uses-sdk android:minSdkVersion="#{min_sdk_level}" android:targetSdkVersion="#{target_level}"/>
                 <application
                     android:icon="@drawable/ic_launcher"
                     android:label="#{name}"
