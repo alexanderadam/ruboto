@@ -20,7 +20,7 @@ Gem::Specification.new do |s|
 
   s.add_runtime_dependency 'main', '~>6.0' # TODO(uwe): Switch to stdlib OptionParser for less depency
   # s.add_runtime_dependency 'net-telnet', '~>0.1.1'
-  s.add_runtime_dependency 'rake', '>= 11.3'
+  s.add_runtime_dependency 'rake', '>= 11.3', '< 14'
   s.add_runtime_dependency 'rexml', '~> 3.2'
-  s.add_runtime_dependency 'rubyzip', '>= 1.0'
+  s.add_runtime_dependency 'rubyzip', '>= 1.0', '< 4'
 end
