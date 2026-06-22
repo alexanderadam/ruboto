@@ -396,8 +396,8 @@ task 'test:device' do
   ARGV.delete_if { |a| test_pattern.include? a }
   test_pattern.map! { |t| t[5..-1] }
   $: << File.expand_path('test', File.dirname(__FILE__))
-  test_files = (test_pattern.any? ? test_pattern : %w(test/*_test.rb)).
-      map { |d| Dir[d] }.flatten.sort
+  test_files = (test_pattern.any? ? test_pattern : %w(test/*_test.rb))
+      .map { |d| Dir[d] }.flatten.sort
   if /(\d+)OF(\d+)/i =~ ENV['TEST_PART']
     part_index = $1.to_i - 1
     parts = $2.to_i
@@ -610,7 +610,7 @@ task '.travis.yml' do
   allow_failures:
 #{allow_failures}
 EOF
-  File.write('.travis.yml', source.
-          sub(/^  matrix:.*?(?=^matrix:)/m, matrix_str).
-          sub(/^  allow_failures:.*?(?=^script:)/m, allow_failures_str))
+  File.write('.travis.yml', source
+          .sub(/^  matrix:.*?(?=^matrix:)/m, matrix_str)
+          .sub(/^  allow_failures:.*?(?=^script:)/m, allow_failures_str))
 end
