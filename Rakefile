@@ -32,17 +32,17 @@ RELEASE_DOC = 'RELEASE_DOC.md'
 CLEAN.include('**/*~', 'ruboto-*.gem', 'tmp')
 CLOBBER.include('adb_logcat.log', 'jruby-jars-*.gem')
 
-task :default => :gem
+task default: :gem
 
 desc 'Generate a gem'
-task :gem => GEM_FILE
+task gem: GEM_FILE
 
 file GEM_FILE => GEM_SPEC_FILE do
   puts "Generating #{GEM_FILE}"
   `gem build #{GEM_SPEC_FILE}`
 end
 
-task :install => :gem do
+task install: :gem do
   old_rubyopt = ENV['RUBYOPT']
   ENV['RUBYOPT'] = nil
   `gem list -i ruboto -v #{Ruboto::VERSION}`
@@ -80,10 +80,10 @@ task :uninstall do
   ENV['RUBYOPT'] = old_rubyopt
 end
 
-task :reinstall => %i[uninstall clean install]
+task reinstall: %i[uninstall clean install]
 
 desc 'Generate an example app'
-task :example => :install do
+task example: :install do
   require 'ruboto/sdk_locations'
   EXAMPLE_FILE = File.expand_path("examples/RubotoTestApp_#{Ruboto::VERSION}_tools_r#{Ruboto::SdkLocations::ANDROID_TOOLS_REVISION}.tgz", File.dirname(__FILE__))
   EXAMPLES_GLOB = "#{EXAMPLE_FILE.slice(/^.*?_\d+\.\d+\.\d+/)}*"
@@ -362,7 +362,7 @@ task :stats do
 end
 
 desc 'Push the gem to RubyGems'
-task :release => [:clean, README_FILE, :release_docs, :gem] do
+task release: [:clean, README_FILE, :release_docs, :gem] do
   output = `git status --porcelain`
   raise "Workspace not clean!\n#{output}" unless output.empty?
 
@@ -427,7 +427,7 @@ task 'test:integration' do
 end
 
 desc 'Run the device-free unit tests (alias for test:unit)'
-task :test => ['test:unit']
+task test: ['test:unit']
 
 namespace :platform do
   desc 'Remove Ruboto Core platform project'
@@ -478,8 +478,8 @@ namespace :platform do
       headers = { 'User-Agent' => 'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_2; de-at) AppleWebKit/531.21.8 (KHTML, like Gecko) Version/4.0.4 Safari/531.21.10' }
       catch :download_ok do
         loop do
-          Net::HTTP.start(uri.host, uri.port, :use_ssl => uri.scheme == 'https',
-                                              :verify_mode => OpenSSL::SSL::VERIFY_NONE) do |http|
+          Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                                              verify_mode: OpenSSL::SSL::VERIFY_NONE) do |http|
             response = http.get(uri.request_uri, headers)
             if response.code == '200'
               File.open(PLATFORM_CURRENT_RELEASE_APK, 'wb') { |f| f << response.body }
