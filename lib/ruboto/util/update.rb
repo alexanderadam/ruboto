@@ -406,7 +406,6 @@ module Ruboto
           return
         end
         reconfigure_jruby_core(jruby_version)
-        reconfigure_jruby_stdlib(jruby_version)
         reconfigure_dx_jar
       end
 
