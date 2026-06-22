@@ -484,7 +484,7 @@ namespace :platform do
             if response.code == '200'
               File.open(PLATFORM_CURRENT_RELEASE_APK, 'wb') { |f| f << response.body }
               throw :download_ok
-            elsif response.code == '301' || response.code == '302'
+            elsif %w[301 302].include?(response.code)
               headers.update('Referer' => uri.to_s)
               if (cookie = response.response['set-cookie'])
                 headers.update('Cookie' => cookie)
