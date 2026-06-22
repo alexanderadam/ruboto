@@ -522,7 +522,6 @@ namespace :platform do
   task :uninstall do
     uninstall_apk(PLATFORM_PACKAGE, PLATFORM_CURRENT_RELEASE_APK)
   end
-
 end
 
 desc 'Download the latest jruby-jars snapshot'
