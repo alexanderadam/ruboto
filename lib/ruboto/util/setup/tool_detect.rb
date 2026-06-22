@@ -6,29 +6,6 @@ module Ruboto
       module ToolDetect
         private
 
-        def get_tools_version(type='tool', repo_url = REPOSITORY_URL, host_os = nil)
-          require 'rexml/document'
-          require 'open-uri'
-
-          doc = REXML::Document.new(open(repo_url))
-          doc.root.elements.to_a("sdk:#{type}").map do |t|
-            r = t.elements['sdk:revision']
-            major = r.elements['sdk:major']
-            minor = r.elements['sdk:minor']
-            micro = r.elements['sdk:micro']
-            prev = r.elements['sdk:preview']
-            next if prev
-            url = t.elements['sdk:archives/sdk:archive/sdk:url'].text
-            pkg_host_os = t.elements['sdk:archives/sdk:archive/sdk:host-os'].text
-            next if host_os && pkg_host_os != host_os
-            version = major.text
-            version += ".#{minor.text}" if minor
-            version += ".#{micro.text}" if micro
-            version += "_rc#{prev.text}" if prev
-            [version, url]
-          end.compact.sort_by { |v| Gem::Version.new(v[0].gsub('_', '.')) }.last
-        end
-
         def get_android_sdk_version
           require 'net/http'
           require 'uri'

@@ -60,13 +60,10 @@ module Ruboto
               a = STDIN.gets.chomp.upcase
             end
             if accept_all || a == 'Y' || a.empty?
-
-              # TODO(uwe): Remove this when switching to `sdkmanager`
-              ENV['USE_SDK_WRAPPER'] = '1'
-              # silent_opt = '--silent'
-              silent_opt = nil
-
-              update_cmd = "#{android_cmd} #{silent_opt} update sdk --no-ui --filter build-tools-#{get_tools_version('build-tool')[0]},platform-tool,tool -a"
+              build_tools = latest_build_tools_package
+              packages = ['platform-tools', 'emulator', build_tools].compact
+              puts "Installing #{packages}"
+              update_cmd = "#{sdkmanager_cmd} '#{packages.join("' '")}'"
               update_sdk(update_cmd, accept_all)
               check_for_build_tools
               check_for_platform_tools
@@ -75,14 +72,25 @@ module Ruboto
           end
         end
 
-        # TODO(uwe): Remove when switching to sdkmanager
-        def android_cmd
-          windows? ? 'android.bat' : 'android'
+        # ask sdkmanager what build-tools versions exist, pick the highest stable one
+        def latest_build_tools_package
+          versions = `#{sdkmanager_cmd} --list`.scan(/build-tools;(\d+\.\d+\.\d+)\b/).flatten.uniq
+          return nil if versions.empty?
+          latest = versions.sort_by { |v| Gem::Version.new(v) }.last
+          "build-tools;#{latest}"
         end
-        # ODOT
 
+        # prefer the modern cmdline-tools path, fall back to legacy tools/bin
         def sdkmanager_cmd
-          windows? ? 'sdkmanager.bat' : 'sdkmanager'
+          exe = windows? ? 'sdkmanager.bat' : 'sdkmanager'
+          home = ENV['ANDROID_HOME'] || ENV['ANDROID_SDK']
+          if home
+            modern = File.join(home, 'cmdline-tools', 'latest', 'bin', exe)
+            return modern if File.exist?(modern)
+            legacy = File.join(home, 'tools', 'bin', exe)
+            return legacy if File.exist?(legacy)
+          end
+          exe
         end
 
         def install_platform(accept_all, api_level)

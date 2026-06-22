@@ -18,8 +18,6 @@ module Ruboto
       include Installer
       include PathConfig
 
-      REPOSITORY_BASE = 'http://dl-ssl.google.com/android/repository'
-      REPOSITORY_URL = "#{REPOSITORY_BASE}/repository-10.xml"
       SDK_DOWNLOAD_PAGE = 'https://developer.android.com/studio/index.html'
 
       MAC_OS_X = 'macosx'
