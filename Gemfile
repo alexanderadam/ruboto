@@ -1,10 +1,10 @@
 source 'http://rubygems.org/'
 gemspec
 
+gem 'bigdecimal'
+gem 'logger'
 gem 'mutex_m'
 gem 'ostruct'
-gem 'logger'
-gem 'bigdecimal'
 
 group :development, :test do
   gem 'minitest'
