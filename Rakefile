@@ -321,7 +321,7 @@ task :stats do
         total += count
       end
       print '.'
-      STDOUT.flush
+      $stdout.flush
     end
     puts
   end
