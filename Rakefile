@@ -14,21 +14,21 @@ require 'openssl'
 require 'yaml'
 
 PLATFORM_PROJECT = File.expand_path('tmp/RubotoCore', File.dirname(__FILE__))
-PLATFORM_PACKAGE = 'org.ruboto.core'
-PLATFORM_DEBUG_APK = "#{PLATFORM_PROJECT}/bin/RubotoCore-debug.apk"
-PLATFORM_DEBUG_APK_BAK = "#{PLATFORM_PROJECT}/bin/RubotoCore-debug.apk.bak"
-PLATFORM_RELEASE_APK = "#{PLATFORM_PROJECT}/bin/RubotoCore-release.apk"
+PLATFORM_PACKAGE = 'org.ruboto.core'.freeze
+PLATFORM_DEBUG_APK = "#{PLATFORM_PROJECT}/bin/RubotoCore-debug.apk".freeze
+PLATFORM_DEBUG_APK_BAK = "#{PLATFORM_PROJECT}/bin/RubotoCore-debug.apk.bak".freeze
+PLATFORM_RELEASE_APK = "#{PLATFORM_PROJECT}/bin/RubotoCore-release.apk".freeze
 PLATFORM_CURRENT_RELEASE_APK = File.expand_path('tmp/RubotoCore-release.apk', File.dirname(__FILE__))
-MANIFEST_FILE = 'AndroidManifest.xml'
-GEM_FILE = "ruboto-#{Ruboto::VERSION}.gem"
-GEM_SPEC_FILE = 'ruboto.gemspec'
-README_FILE = 'README.md'
+MANIFEST_FILE = 'AndroidManifest.xml'.freeze
+GEM_FILE = "ruboto-#{Ruboto::VERSION}.gem".freeze
+GEM_SPEC_FILE = 'ruboto.gemspec'.freeze
+README_FILE = 'README.md'.freeze
 WEB_DIR = File.expand_path('../ruboto.github.com', File.dirname(__FILE__))
-BLOG_DIR = '_posts'
-RELEASE_BLOG = "#{BLOG_DIR}/#{Date.today}-Ruboto-#{Ruboto::VERSION}-release-doc.md"
-RELEASE_BLOG_GLOB = "#{BLOG_DIR}/*-Ruboto-#{Ruboto::VERSION}-release-doc.md"
-RELEASE_CANDIDATE_DOC = 'RELEASE_CANDICATE_DOC.md'
-RELEASE_DOC = 'RELEASE_DOC.md'
+BLOG_DIR = '_posts'.freeze
+RELEASE_BLOG = "#{BLOG_DIR}/#{Date.today}-Ruboto-#{Ruboto::VERSION}-release-doc.md".freeze
+RELEASE_BLOG_GLOB = "#{BLOG_DIR}/*-Ruboto-#{Ruboto::VERSION}-release-doc.md".freeze
+RELEASE_CANDIDATE_DOC = 'RELEASE_CANDICATE_DOC.md'.freeze
+RELEASE_DOC = 'RELEASE_DOC.md'.freeze
 
 CLEAN.include('**/*~', 'ruboto-*.gem', 'tmp')
 CLOBBER.include('adb_logcat.log', 'jruby-jars-*.gem')
@@ -87,7 +87,7 @@ desc 'Generate an example app'
 task example: :install do
   require 'ruboto/sdk_locations'
   EXAMPLE_FILE = File.expand_path("examples/RubotoTestApp_#{Ruboto::VERSION}_tools_r#{Ruboto::SdkLocations::ANDROID_TOOLS_REVISION}.tgz", File.dirname(__FILE__))
-  EXAMPLES_GLOB = "#{EXAMPLE_FILE.slice(/^.*?_\d+\.\d+\.\d+/)}*"
+  EXAMPLES_GLOB = "#{EXAMPLE_FILE.slice(/^.*?_\d+\.\d+\.\d+/)}*".freeze
   sh "git rm #{EXAMPLES_GLOB}" unless Dir[EXAMPLES_GLOB].empty?
   puts "Creating example app #{EXAMPLE_FILE}"
   app_name = 'RubotoTestApp'
