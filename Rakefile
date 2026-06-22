@@ -1,4 +1,5 @@
-$:.unshift('lib') unless $:.include?('lib')
+require 'English'
+$LOAD_PATH.unshift('lib') unless $LOAD_PATH.include?('lib')
 require 'time'
 require 'date'
 require 'rake/clean'
@@ -46,11 +47,11 @@ task install: :gem do
   old_rubyopt = ENV['RUBYOPT']
   ENV['RUBYOPT'] = nil
   `gem list -i ruboto -v #{Ruboto::VERSION}`
-  if $? != 0
+  if $CHILD_STATUS != 0
     puts 'Installing gem'
     cmd = "gem install ruboto-#{Ruboto::VERSION}.gem"
     output = `#{cmd}`
-    if $? == 0
+    if $CHILD_STATUS == 0
       puts output
     else
       sh "sudo #{cmd}"
@@ -65,11 +66,11 @@ task :uninstall do
   old_rubyopt = ENV['RUBYOPT']
   ENV['RUBYOPT'] = nil
   `gem list -i ruboto -v #{Ruboto::VERSION}`
-  if $? == 0
+  if $CHILD_STATUS == 0
     puts 'Uninstalling gem'
     cmd = "gem uninstall -x ruboto -v #{Ruboto::VERSION}"
     output = `#{cmd}`
-    if $? == 0
+    if $CHILD_STATUS == 0
       puts output
     else
       sh "sudo #{cmd}"
@@ -387,7 +388,7 @@ desc 'Run device-free unit tests'
 task 'test:unit' do
   # minitest/autorun parses ARGV; rake passes the task name in there.
   ARGV.replace([])
-  $: << File.expand_path('test/unit', File.dirname(__FILE__))
+  $LOAD_PATH << File.expand_path('test/unit', File.dirname(__FILE__))
   Dir['test/unit/*_test.rb'].sort.each do |f|
     require File.expand_path(f, File.dirname(__FILE__))
   end
@@ -399,7 +400,7 @@ task 'test:device' do
   test_pattern = ARGV.grep(/^TEST=.*$/)
   ARGV.delete_if { |a| test_pattern.include? a }
   test_pattern.map! { |t| t[5..] }
-  $: << File.expand_path('test', File.dirname(__FILE__))
+  $LOAD_PATH << File.expand_path('test', File.dirname(__FILE__))
   test_files = (test_pattern.any? ? test_pattern : %w[test/*_test.rb])
       .map { |d| Dir[d] }.flatten.sort
   if /(\d+)OF(\d+)/i =~ ENV['TEST_PART']
@@ -420,7 +421,7 @@ end
 desc 'Run integration tests (require ANDROID_HOME and a real java)'
 task 'test:integration' do
   ARGV.replace([])
-  $: << File.expand_path('test/integration', File.dirname(__FILE__))
+  $LOAD_PATH << File.expand_path('test/integration', File.dirname(__FILE__))
   Dir['test/integration/*_test.rb'].sort.each do |f|
     require File.expand_path(f, File.dirname(__FILE__))
   end
@@ -500,7 +501,7 @@ namespace :platform do
         end
       end
     rescue Exception, SystemExit
-      puts "Download failed: #{$!}"
+      puts "Download failed: #{$ERROR_INFO}"
       FileUtils.rm(PLATFORM_CURRENT_RELEASE_APK) if File.exist?(PLATFORM_CURRENT_RELEASE_APK)
       raise
     end
