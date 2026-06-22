@@ -479,7 +479,7 @@ namespace :platform do
       catch :download_ok do
         loop do
           Net::HTTP.start(uri.host, uri.port, :use_ssl => uri.scheme == 'https',
-              :verify_mode => OpenSSL::SSL::VERIFY_NONE) do |http|
+                                              :verify_mode => OpenSSL::SSL::VERIFY_NONE) do |http|
             response = http.get(uri.request_uri, headers)
             if response.code == '200'
               File.open(PLATFORM_CURRENT_RELEASE_APK, 'wb') { |f| f << response.body }
