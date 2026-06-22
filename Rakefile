@@ -170,39 +170,39 @@ task :release_docs do
 
   puts '=' * 80
   puts
-  release_candidate_doc = <<EOF
-Subject: [ANN] Ruboto #{milestone_name} release candidate
+  release_candidate_doc = <<~EOF
+    Subject: [ANN] Ruboto #{milestone_name} release candidate
 
-Hi all!
+    Hi all!
 
-The Ruboto #{milestone_name} release candidate is now available.
+    The Ruboto #{milestone_name} release candidate is now available.
 
-#{milestone_description}
+    #{milestone_description}
 
-As always we need your help and feedback to ensure the quality of the release.  Please install the release candidate using
+    As always we need your help and feedback to ensure the quality of the release.  Please install the release candidate using
 
-    [sudo] gem install ruboto --pre
+        [sudo] gem install ruboto --pre
 
-and test your apps after updating with
+    and test your apps after updating with
 
-    ruboto update app
+        ruboto update app
 
-If you have an app released for public consumption, please let us know.  Our developer program seeks to help developers getting started using Ruboto, and ensure good quality across Ruboto releases.  Currently we are supporting the apps listed here:
+    If you have an app released for public consumption, please let us know.  Our developer program seeks to help developers getting started using Ruboto, and ensure good quality across Ruboto releases.  Currently we are supporting the apps listed here:
 
-    https://github.com/ruboto/ruboto/wiki/Promoted-apps
+        https://github.com/ruboto/ruboto/wiki/Promoted-apps
 
-If you are just starting with Ruboto, but still want to contribute, please select and complete one of the tutorials and mark it with the version of Ruboto you used.
+    If you are just starting with Ruboto, but still want to contribute, please select and complete one of the tutorials and mark it with the version of Ruboto you used.
 
-    https://github.com/ruboto/ruboto/wiki/Tutorials-and-examples
+        https://github.com/ruboto/ruboto/wiki/Tutorials-and-examples
 
-If you find a bug or have a suggestion, please file an issue in the issue tracker:
+    If you find a bug or have a suggestion, please file an issue in the issue tracker:
 
-    https://github.com/ruboto/ruboto/issues
+        https://github.com/ruboto/ruboto/issues
 
---
-The Ruboto Team
-http://ruboto.org/
-EOF
+    --
+    The Ruboto Team
+    http://ruboto.org/
+  EOF
 
   puts release_candidate_doc
   File.write(RELEASE_CANDIDATE_DOC, release_candidate_doc)
@@ -211,63 +211,63 @@ EOF
   puts
   puts '=' * 80
   puts
-  release_doc = <<EOF
-Subject: [ANN] Ruboto #{milestone_name} released!
+  release_doc = <<~EOF
+    Subject: [ANN] Ruboto #{milestone_name} released!
 
-The Ruboto team is pleased to announce the release of Ruboto #{milestone_name}.
+    The Ruboto team is pleased to announce the release of Ruboto #{milestone_name}.
 
-#{Ruboto::DESCRIPTION.gsub("\n", ' ').wrap}
+    #{Ruboto::DESCRIPTION.gsub("\n", ' ').wrap}
 
-New in version #{milestone_name}:
+    New in version #{milestone_name}:
 
-#{milestone_description}
+    #{milestone_description}
 
-#{(categories.keys & grouped_issues.keys).map do |cat|
-"#{cat}:\n
-#{grouped_issues[cat].map { |i| %Q{* Issue ##{i['number']} #{i['title'].gsub('`', "'")}#{" (#{i['user']['login']})" if i['pull_request'] && i['pull_request']['html_url']}}.wrap(2) }.join("\n")}
-"
-end.join("\n")}
-You can find a complete list of issues here:
+    #{(categories.keys & grouped_issues.keys).map do |cat|
+    "#{cat}:\n
+    #{grouped_issues[cat].map { |i| %Q{* Issue ##{i['number']} #{i['title'].gsub('`', "'")}#{" (#{i['user']['login']})" if i['pull_request'] && i['pull_request']['html_url']}}.wrap(2) }.join("\n")}
+    "
+    end.join("\n")}
+    You can find a complete list of issues here:
 
-* https://github.com/ruboto/ruboto/issues?state=closed&milestone=#{milestone}
-
-
-Installation:
-
-To use Ruboto, you need to install a Ruby implementation.  Then do
-(possibly as root/administrator)
-
-    gem install ruboto
-    ruboto setup -y
-
-To create a project do
-
-    ruboto gen app --package <your.package.name>
-    cd <project directory>
-    ruboto setup -y
-
-To run an emulator for your project
-
-    cd <project directory>
-    ruboto emulator
-
-To run your project
-
-    cd <project directory>
-    rake install start
-
-You can find an introductory tutorial at
-https://github.com/ruboto/ruboto/wiki
-
-If you have any problems or questions, come see us at http://ruboto.org/
-
-Enjoy!
+    * https://github.com/ruboto/ruboto/issues?state=closed&milestone=#{milestone}
 
 
---
-The Ruboto Team
-http://ruboto.org/
-EOF
+    Installation:
+
+    To use Ruboto, you need to install a Ruby implementation.  Then do
+    (possibly as root/administrator)
+
+        gem install ruboto
+        ruboto setup -y
+
+    To create a project do
+
+        ruboto gen app --package <your.package.name>
+        cd <project directory>
+        ruboto setup -y
+
+    To run an emulator for your project
+
+        cd <project directory>
+        ruboto emulator
+
+    To run your project
+
+        cd <project directory>
+        rake install start
+
+    You can find an introductory tutorial at
+    https://github.com/ruboto/ruboto/wiki
+
+    If you have any problems or questions, come see us at http://ruboto.org/
+
+    Enjoy!
+
+
+    --
+    The Ruboto Team
+    http://ruboto.org/
+  EOF
 
   puts release_doc
   puts
@@ -275,13 +275,13 @@ EOF
   File.write(RELEASE_DOC, release_doc)
 
   unless Gem::Version.new(Ruboto::VERSION).prerelease?
-    header = <<EOF
----
-title : Ruboto #{Ruboto::VERSION}
-layout: post
-category: news
----
-EOF
+    header = <<~EOF
+      ---
+      title : Ruboto #{Ruboto::VERSION}
+      layout: post
+      category: news
+      ---
+    EOF
     Dir.chdir WEB_DIR do
       output = `git status --porcelain`
       old_blog_posts = Dir[RELEASE_BLOG_GLOB] - [RELEASE_BLOG]
@@ -610,10 +610,10 @@ task '.travis.yml' do
     end
   end
   matrix_str = "  matrix:\n#{matrix}"
-  allow_failures_str = <<EOF # FIXME(uwe)
-  allow_failures:
-#{allow_failures}
-EOF
+  allow_failures_str = <<~EOF # FIXME(uwe)
+      allow_failures:
+    #{allow_failures}
+  EOF
   File.write('.travis.yml', source
           .sub(/^  matrix:.*?(?=^matrix:)/m, matrix_str)
           .sub(/^  allow_failures:.*?(?=^script:)/m, allow_failures_str))
