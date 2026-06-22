@@ -379,8 +379,18 @@ task :release => [:clean, README_FILE, :release_docs, :gem] do
   sh 'git push'
 end
 
-desc "Run the tests.  Select which test files to load with 'rake test TEST=test_file_pattern'"
-task :test do
+desc 'Run device-free unit tests'
+task 'test:unit' do
+  # minitest/autorun parses ARGV; rake passes the task name in there.
+  ARGV.replace([])
+  $: << File.expand_path('test/unit', File.dirname(__FILE__))
+  Dir['test/unit/*_test.rb'].sort.each do |f|
+    require File.expand_path(f, File.dirname(__FILE__))
+  end
+end
+
+desc "Run the device-backed tests.  Select files with 'rake test:device TEST=pattern'"
+task 'test:device' do
   FileUtils.rm_rf Dir['tmp/RubotoTestApp_template*']
   test_pattern = ARGV.grep(/^TEST=.*$/)
   ARGV.delete_if { |a| test_pattern.include? a }
@@ -402,6 +412,9 @@ task :test do
     require f.chomp('.rb')[5..-1]
   end
 end
+
+desc 'Run the device-free unit tests (alias for test:unit)'
+task :test => ['test:unit']
 
 namespace :platform do
   desc 'Remove Ruboto Core platform project'
