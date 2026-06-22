@@ -171,7 +171,6 @@ module Ruboto
 
         @java_loc = check_for('java', 'Java runtime', ENV['JAVA_HOME'] && "#{ENV['JAVA_HOME']}/bin/java")
         @javac_loc = check_for('javac', 'Java Compiler', ENV['JAVA_HOME'] && "#{ENV['JAVA_HOME']}/bin/javac")
-        @ant_loc = check_for('ant', 'Apache ANT')
         check_for_android_sdk
         check_for_emulator
         check_for_platform_tools
@@ -182,7 +181,7 @@ module Ruboto
         @missing_paths.uniq!
 
         puts
-        ok = @java_loc && @javac_loc && @ant_loc && @android_loc && @emulator_loc &&
+        ok = @java_loc && @javac_loc && @android_loc && @emulator_loc &&
             @adb_loc && @dx_loc && @platform_sdk_loc.all? { |_, path| !path.nil? }
         puts "    #{ok ? '*** Ruboto setup is OK! ***' : '!!! Ruboto setup is NOT OK !!!'}\n\n"
         ok
@@ -247,7 +246,6 @@ module Ruboto
 
       def install_all(accept_all, api_levels)
         install_java(accept_all) unless @java_loc && @javac_loc
-        install_ant(accept_all) unless @ant_loc
         install_android_sdk(accept_all) unless @android_loc
 
         # build-tools, platform-tools, tools
@@ -345,69 +343,6 @@ module Ruboto
           end
         else
           raise "Unknown host os: #{android_package_os_id}"
-        end
-      end
-
-      def install_ant(accept_all)
-        case android_package_os_id
-        when MAC_OS_X
-        when LINUX
-          install_package(accept_all, 'ant', 'Apache ANT')
-        when WINDOWS
-          # FIXME(uwe):  Detect and warn if we are not "elevated" with adminstrator rights.
-          #set IS_ELEVATED=0
-          #whoami /groups | findstr /b /c:"Mandatory Label\High Mandatory Level" | findstr /c:"Enabled group" > nul: && set IS_ELEVATED=1
-          #if %IS_ELEVATED%==0 (
-          #    echo You must run the command prompt as administrator to install.
-          #    exit /b 1
-          #)
-
-          puts 'Apache ANT was not found.'
-          unless accept_all
-            print 'Would you like to download and install it? (Y/n): '
-            a = STDIN.gets.chomp.upcase
-          end
-          if accept_all || a == 'Y' || a.empty?
-            Dir.chdir Dir.home do
-              ant_package_file_name = 'apache-ant-1.9.0-bin.tar.gz'
-              require 'net/http'
-              require 'net/https'
-              puts 'Downloading...'
-              Net::HTTP.start('apache.vianett.no') do |http|
-                resp, _ = http.get("/ant/binaries/#{ant_package_file_name}")
-                open(ant_package_file_name, 'wb') { |file| file.write(resp.body) }
-              end
-              puts "Installing #{ant_package_file_name}..."
-              require 'rubygems/package'
-              require 'zlib'
-              Gem::Package::TarReader.new(Zlib::GzipReader.open(ant_package_file_name)).each do |entry|
-                puts entry.full_name
-                if entry.directory?
-                  FileUtils.mkdir_p entry.full_name
-                elsif entry.file?
-                  FileUtils.mkdir_p File.dirname(entry.full_name)
-                  File.open(entry.full_name, 'wb') { |f| f << entry.read }
-                end
-              end
-              FileUtils.rm_f ant_package_file_name
-            end
-          else
-            puts
-            puts 'You can download and install Apache ANT manually from'
-            puts 'http://ant.apache.org/bindownload.cgi'
-            puts
-          end
-          unless check_for('ant')
-            ENV['ANT_HOME'] = File.expand_path(File.join('~', 'apache-ant-1.9.0')).gsub('/', '\\')
-            if Dir.exist?(ENV['ANT_HOME'])
-              @ant_loc = "#{ENV['ANT_HOME'].gsub('\\', '/')}/bin/ant"
-              puts "Setting the ANT_HOME environment variable to #{ENV['ANT_HOME']}"
-              system %Q{setx ANT_HOME "#{ENV['ANT_HOME']}"}
-              @missing_paths << "#{File.dirname(@ant_loc)}"
-            end
-          end
-        else
-          raise "Unknown host os: #{RbConfig::CONFIG['host_os']}"
         end
       end
 
