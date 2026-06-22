@@ -159,7 +159,7 @@ def get_github_issues
     cat ||= 'Other'
     cat
   end
-  return categories, grouped_issues, milestone, milestone_description, milestone_name
+  [categories, grouped_issues, milestone, milestone_description, milestone_name]
 end
 
 desc 'Generate release docs for a given milestone'
