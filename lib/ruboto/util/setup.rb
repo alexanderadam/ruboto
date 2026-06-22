@@ -7,7 +7,6 @@ module Ruboto
       include Ruboto::Util::Verify
       REPOSITORY_BASE = 'http://dl-ssl.google.com/android/repository'
       REPOSITORY_URL = "#{REPOSITORY_BASE}/repository-10.xml"
-      ADDONS_URL = "#{REPOSITORY_BASE}/extras/intel/addon.xml"
       SDK_DOWNLOAD_PAGE = 'https://developer.android.com/studio/index.html'
 
       RUBOTO_GEM_ROOT = File.expand_path '../../../..', __FILE__
@@ -85,10 +84,6 @@ module Ruboto
             %W(Library/Android/sdk android-sdk-#{android_package_os_id} android-sdk)
         sdk_dir = search_path.find{|path| File.exist? File.join(File.expand_path('~'), path)}
         File.join File.expand_path('~'), sdk_dir || search_path[0]
-      end
-
-      def android_haxm_directory
-        Dir[File.join(android_package_directory, 'extras', 'intel', 'Hardware_Accelerated_Execution_Manager')][0]
       end
 
       def package_installer
@@ -180,7 +175,6 @@ module Ruboto
         @ant_loc = check_for('ant', 'Apache ANT')
         check_for_android_sdk
         check_for_emulator
-        check_for_haxm
         check_for_platform_tools
         check_for_build_tools
         api_levels.each { |api_level| check_for_android_platform(api_level) }
@@ -195,69 +189,9 @@ module Ruboto
         ok
       end
 
-      def haxm_ok?(update)
-        @haxm_kext_loc && !(update && haxm_old?)
-      end
-
-      def haxm_old?
-        @haxm_kext_version != @haxm_installer_version
-      end
-
       def check_for_emulator
         @emulator_loc = check_for('emulator', 'Android Emulator',
                                   File.join(android_package_directory, 'tools', 'emulator'))
-      end
-
-      def check_for_haxm
-        case android_package_os_id
-        when MAC_OS_X
-          @haxm_kext_loc = '/Library/Extensions/intelhaxm.kext'
-          found = File.exist?(@haxm_kext_loc)
-
-          # FIXME(uwe): Remove when we stop supporting old HAXM installer versions, like mid 2016.
-          unless found
-            @haxm_kext_loc = '/System/Library/Extensions/intelhaxm.kext'
-            found = File.exist?(@haxm_kext_loc)
-          end
-          # EMXIF
-
-          if found
-            @haxm_kext_version = `kextstat | grep com.intel.kext.intelhaxm`.slice(/\(.*\)/)[1..-2]
-          else
-            @haxm_kext_loc = nil
-          end
-
-          @haxm_installer_loc = Dir[File.join(android_package_directory, 'extras', 'intel', 'Hardware_Accelerated_Execution_Manager', 'IntelHAXM_*.dmg')][0]
-
-          # FIXME(uwe): Remove when we stop supporting old HAXM installer versions, like mid 2016.
-          if @haxm_installer_loc.nil?
-            os_x_version = `sw_vers -productVersion`
-            if Gem::Version.new(os_x_version) > Gem::Version.new('10.9')
-              @haxm_installer_loc = Dir[File.join(android_package_directory, 'extras', 'intel', 'Hardware_Accelerated_Execution_Manager', 'IntelHAXM*_above*.dmg')][0]
-            else
-              @haxm_installer_loc = Dir[File.join(android_package_directory, 'extras', 'intel', 'Hardware_Accelerated_Execution_Manager', 'IntelHAXM*_below*.dmg')][0]
-            end
-          end
-          # EMXIF
-
-          @haxm_installer_version = File.basename(@haxm_installer_loc).scan(/\d+/).join('.') unless @haxm_installer_loc.nil? || @haxm_installer_loc.empty?
-          if haxm_old?
-            puts "#{'%-25s' % 'Intel HAXM'}: Old   #{@haxm_kext_version}/#{@haxm_installer_version}"
-          else
-            puts "#{'%-25s' % 'Intel HAXM'}: #{(found ? 'Found' : 'Not found')}"
-          end
-        when LINUX
-          @haxm_installer_loc = 'Not supported, yet.'
-          @haxm_kext_loc = 'Not supported, yet.'
-          return
-        when WINDOWS
-          @haxm_kext_loc = `sc query intelhaxm`
-          found = ($? == 0)
-          @haxm_kext_loc = nil unless found
-          puts "#{'%-25s' % 'Intel HAXM'}: #{(found ? 'Found' : 'Not found')}"
-          @haxm_installer_loc = Dir[File.join(android_package_directory, 'extras', 'intel', 'Hardware_Accelerated_Execution_Manager', 'IntelHaxm*.exe')].first
-          return
-        end
       end
 
       def check_for_platform_tools
@@ -317,9 +251,8 @@ module Ruboto
         install_ant(accept_all) unless @ant_loc
         install_android_sdk(accept_all) unless @android_loc
 
-        # build-tools, platform-tools, tools, and haxm
-        install_android_tools(accept_all) unless @dx_loc && @adb_loc && @emulator_loc && @haxm_installer_loc
-        install_haxm(accept_all) unless haxm_ok?(false)
+        # build-tools, platform-tools, tools
+        install_android_tools(accept_all) unless @dx_loc && @adb_loc && @emulator_loc
 
         if @android_loc
           api_levels.each do |api_level|
@@ -555,13 +488,6 @@ module Ruboto
         end
       end
 
-      def download_third_party(filename, uri)
-        print "Downloading #{uri}/#{filename} \r"
-        uri = URI("#{uri}/#{filename}")
-        puts "File will be saved to #{android_haxm_directory}/#{filename}"
-        process_download("#{android_haxm_directory}/#{filename}", uri)
-      end
-
       def process_download(filename, uri)
         body = ''
         Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', verify_mode: OpenSSL::SSL::VERIFY_NONE).request_get(uri.path) do |response|
@@ -598,7 +524,7 @@ module Ruboto
       end
 
       def install_android_tools(accept_all)
-        if @android_loc and (@dx_loc.nil? || @adb_loc.nil? || @emulator_loc.nil? || @haxm_installer_loc.nil?)
+        if @android_loc and (@dx_loc.nil? || @adb_loc.nil? || @emulator_loc.nil?)
           puts 'Android tools not found.'
           unless accept_all
             print 'Would you like to download and install them? (Y/n): '
@@ -610,16 +536,12 @@ module Ruboto
             ENV['USE_SDK_WRAPPER'] = '1'
             # silent_opt = '--silent'
             silent_opt = nil
-            # haxm_filter = ',extra-intel-Hardware_Accelerated_Execution_Manager'
-            haxm_filter = nil
-            # ODOT
 
-            update_cmd = "#{android_cmd} #{silent_opt} update sdk --no-ui --filter build-tools-#{get_tools_version('build-tool')[0]}#{haxm_filter},platform-tool,tool -a"
+            update_cmd = "#{android_cmd} #{silent_opt} update sdk --no-ui --filter build-tools-#{get_tools_version('build-tool')[0]},platform-tool,tool -a"
             update_sdk(update_cmd, accept_all)
             check_for_build_tools
             check_for_platform_tools
             check_for_emulator
-            check_for_haxm
           end
         end
       end
@@ -632,77 +554,6 @@ module Ruboto
 
       def sdkmanager_cmd
         windows? ? 'sdkmanager.bat' : 'sdkmanager'
-      end
-
-      def get_new_haxm_filename
-        case android_package_os_id
-        when MAC_OS_X, WINDOWS
-          version, file_name = get_tools_version('extra', ADDONS_URL, android_package_os_id)
-        when LINUX
-          puts 'HAXM installation on Linux is not supported, yet.'
-          file_name = version = ''
-        else
-          raise "Unknown host os: #{RbConfig::CONFIG['host_os']}"
-        end
-
-        return file_name, version
-      end
-
-      def download_haxm(accept_all, haxm_file_name)
-        download_third_party(haxm_file_name, ADDONS_URL)
-        unzip(accept_all, "#{android_haxm_directory}/#{haxm_file_name}", "#{android_haxm_directory}")
-        FileUtils.rm_f "#{android_haxm_directory}/#{haxm_file_name}"
-      end
-
-      def download_and_upgrade_haxm(accept_all)
-        print "Downloading Intel HAXM... \r"
-        filename, version = get_new_haxm_filename
-        download_haxm(accept_all, filename)
-        install_haxm(accept_all, version)
-      end
-
-      def install_haxm(accept_all, custom_version=nil)
-        haxm_file_override =  "IntelHAXM_#{custom_version}.dmg" unless custom_version.nil?
-        if @haxm_installer_loc && (@haxm_kext_loc.nil? || haxm_old?)
-          if @haxm_kext_loc.nil?
-            puts 'HAXM not installed.'
-          else
-            puts "HAXM is old: #{@haxm_kext_version} / #{@haxm_installer_version}"
-          end
-
-          unless accept_all
-            if @haxm_kext_loc.nil?
-              print 'Would you like to install HAXM? (Y/n): '
-            else
-              print 'Would you like to update HAXM? (Y/n): '
-            end
-            a = STDIN.gets.chomp.upcase
-          end
-          if accept_all || a == 'Y' || a.empty?
-            case android_package_os_id
-            when MAC_OS_X
-              puts 'Mounting the HAXM install image'
-              if custom_version.nil?
-                system "hdiutil attach #{@haxm_installer_loc}"
-                fileName = Dir['/Volumes/IntelHAXM*/IntelHAXM*.mpkg'][0]
-              else
-                system "hdiutil attach #{android_haxm_directory}/#{haxm_file_override}"
-                fileName = Dir["/Volumes/IntelHAXM_#{custom_version}/IntelHAXM_#{custom_version}.mpkg"][0]
-              end
-              puts 'Starting the HAXM installer.  Sudo password required.'
-              system "sudo -S installer -pkg #{fileName} -target /"
-            when LINUX
-              puts '    HAXM installation on Linux is not supported, yet.'
-              return
-            when WINDOWS
-              cmd = @haxm_installer_loc.gsub('/', "\\")
-              puts 'Running the HAXM installer'
-              system %Q{#{WINDOWS_ELEVATE_CMD} "#{cmd}"}
-              raise "Unexpected return code: #{$?.exitstatus}" unless $? == 0
-              return
-            end
-          end
-        end
       end
 
       def install_platform(accept_all, api_level)
