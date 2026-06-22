@@ -1,4 +1,5 @@
 require 'ruboto/util/build'
+require 'ruboto/util/update/jruby_repack/excluded_packages'
 
 module Ruboto
   module Util
@@ -35,148 +36,7 @@ module Ruboto
 
               puts "gem_version: #{gem_version.inspect}"
 
-              if gem_version >= Gem::Version.new('10.0.0.0')
-                #noinspection RubyLiteralArrayInspection
-                excluded_core_packages = [
-                    'META-INF',
-                    'com/headius/options/example',
-                    'com/kenai/constantine',
-                    'com/kenai/jffi',
-                    'com/kenai/jnr/x86asm',
-                    'com/martiansoftware',
-                    'jni',
-                    'jnr/constants/platform/darwin',
-                    'jnr/constants/platform/fake',
-                    'jnr/constants/platform/freebsd',
-                    'jnr/constants/platform/openbsd',
-                    'jnr/ffi/annotations',
-                    'jnr/ffi/byref',
-                    'jnr/ffi/mapper',
-                    'jnr/ffi/provider',
-                    'jnr/ffi/util',
-                    'jnr/ffi/Struct$*',
-                    'jnr/ffi/types',
-                    'jnr/posix/Aix*',
-                    'jnr/posix/FreeBSD*',
-                    'jnr/posix/MacOS*',
-                    'jnr/posix/OpenBSD*',
-                    'jnr/x86asm',
-                    'org/jruby/ant',
-                    'org/jruby/embed/bsf',
-                    'org/jruby/embed/jsr223',
-                    'org/jruby/embed/osgi',
-                    'org/jruby/ext/ffi/Enums*',
-                    'org/jruby/javasupport/bsf',
-                ]
-              elsif gem_version >= Gem::Version.new('9.2.0.0')
-                #noinspection RubyLiteralArrayInspection
-                excluded_core_packages = [
-
-                    # FIXME(uwe): Exclude these packages?
-                    # '**/*Darwin*',
-                    # '**/*Solaris*',
-                    # '**/*windows*',
-                    # '**/*Windows*',
-                    # EMXIF
-
-                    'META-INF',
-                    # 'com/headius',
-                    # 'com/headius/invokebinder',
-                    'com/headius/options/example',
-                    'com/kenai/constantine',
-                    'com/kenai/jffi',
-                    'com/kenai/jnr/x86asm',
-                    'com/martiansoftware',
-                    'jni',
-                    'jnr/constants/platform/darwin',
-                    'jnr/constants/platform/fake',
-                    'jnr/constants/platform/freebsd',
-                    'jnr/constants/platform/openbsd',
-                    # 'jnr/enxio',
-                    'jnr/ffi/annotations',
-                    'jnr/ffi/byref',
-                    'jnr/ffi/mapper',
-                    'jnr/ffi/provider',
-                    'jnr/ffi/util',
-                    'jnr/ffi/Struct$*',
-                    'jnr/ffi/types',
-                    # 'jnr/netdb',
-                    'jnr/posix/Aix*',
-                    'jnr/posix/FreeBSD*',
-                    'jnr/posix/MacOS*',
-                    'jnr/posix/OpenBSD*',
-                    'jnr/x86asm',
-                    'org/jruby/ant',
-                    # 'org/jruby/compiler',      # Needed for initialization, but should not be necessary
-                    # 'org/jruby/compiler/impl', # Needed for initialization, but should not be necessary
-                    'org/jruby/embed/bsf',
-                    'org/jruby/embed/jsr223',
-                    'org/jruby/embed/osgi',
-                    'org/jruby/ext/ffi/Enums*',
-                    # 'org/jruby/ext/tracepoint',
-                    'org/jruby/javasupport/bsf',
-                    # 'org/jruby/management', # should be excluded
-                    # 'org/jruby/runtime/invokedynamic', # Should be excluded
-                    # 'org/jruby/runtime/opto',              # What is this?
-                    # 'org/jruby/runtime/opto/OptoFactory*', # What is this?
-                ]
-              elsif gem_version >= Gem::Version.new('9.1.11.0.SNAPSHOT')
-                #noinspection RubyLiteralArrayInspection
-                excluded_core_packages = [
-
-                    # FIXME(uwe): Exclude these packages?
-                    # '**/*Darwin*',
-                    # '**/*Solaris*',
-                    # '**/*windows*',
-                    # '**/*Windows*',
-                    # EMXIF
-
-                    'META-INF',
-                    # 'com/headius',
-                    # 'com/headius/invokebinder',
-                    'com/headius/options/example',
-                    'com/kenai/constantine',
-                    'com/kenai/jffi',
-                    'com/kenai/jnr/x86asm',
-                    'com/martiansoftware',
-                    'jni',
-                    'jnr/constants/platform/darwin',
-                    'jnr/constants/platform/fake',
-                    'jnr/constants/platform/freebsd',
-                    'jnr/constants/platform/openbsd',
-                    # 'jnr/enxio',
-                    'jnr/ffi/annotations',
-                    'jnr/ffi/byref',
-                    'jnr/ffi/mapper',
-                    'jnr/ffi/provider',
-                    'jnr/ffi/util',
-                    'jnr/ffi/Struct$*',
-                    'jnr/ffi/types',
-                    # 'jnr/netdb',
-                    'jnr/posix/Aix*',
-                    'jnr/posix/FreeBSD*',
-                    'jnr/posix/MacOS*',
-                    'jnr/posix/OpenBSD*',
-                    'jnr/x86asm',
-                    'org/jruby/ant',
-                    # 'org/jruby/compiler',      # Needed for initialization, but should not be necessary
-                    # 'org/jruby/compiler/impl', # Needed for initialization, but should not be necessary
-                    'org/jruby/embed/bsf',
-                    'org/jruby/embed/jsr223',
-                    'org/jruby/embed/osgi',
-                    'org/jruby/ext/ffi/Enums*',
-                    # 'org/jruby/ext/tracepoint',
-                    'org/jruby/javasupport/bsf',
-                    # 'org/jruby/management', # should be excluded
-                    # 'org/jruby/runtime/invokedynamic', # Should be excluded
-                    # 'org/jruby/runtime/opto',              # What is this?
-                    # 'org/jruby/runtime/opto/OptoFactory*', # What is this?
-                ]
-              elsif gem_version >= Gem::Version.new('9.0.0.0.SNAPSHOT')
-                raise "Unsupported jruby-jars version: #{gem_version}"
-              else
-                raise "Unsupported JRuby version: #{jruby_core_version.inspect}."
-              end
+              excluded_core_packages = excluded_jruby_core_packages_for(gem_version, jruby_core_version)
 
               puts "remove packages..."
 
@@ -266,13 +126,7 @@ module Ruboto
               `jar -xf #{DX_JAR}`
               raise "Unpacking #{DX_JAR} jar failed: #$?" unless $? == 0
               File.delete DX_JAR
-              #noinspection RubyLiteralArrayInspection
-              excluded_core_packages = [
-                  'com/android/dx/command',
-                  # 'com/android/dx/ssa', # Tests run OK without this package, but we may loose some optimizations.
-                  'junit',
-              ]
-              excluded_core_packages.each do |i|
+              JrubyRepack::ExcludedPackages::DX.each do |i|
                 FileUtils.remove_dir(i, true) rescue puts "Failed to remove package: #{i} (#{$!})"
               end
               `jar -cf ../#{DX_JAR} .`
@@ -280,6 +134,22 @@ module Ruboto
             end
             FileUtils.remove_dir 'tmp', true
           end
+        end
+      end
+
+      private
+
+      def excluded_jruby_core_packages_for(gem_version, jruby_core_version)
+        if gem_version >= Gem::Version.new('10.0.0.0')
+          JrubyRepack::ExcludedPackages::V10
+        elsif gem_version >= Gem::Version.new('9.2.0.0')
+          JrubyRepack::ExcludedPackages::V9_2
+        elsif gem_version >= Gem::Version.new('9.1.11.0.SNAPSHOT')
+          JrubyRepack::ExcludedPackages::V9_1_11
+        elsif gem_version >= Gem::Version.new('9.0.0.0.SNAPSHOT')
+          raise "Unsupported jruby-jars version: #{gem_version}"
+        else
+          raise "Unsupported JRuby version: #{jruby_core_version.inspect}."
         end
       end
 
