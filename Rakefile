@@ -413,6 +413,15 @@ task 'test:device' do
   end
 end
 
+desc 'Run integration tests (require ANDROID_HOME and a real java)'
+task 'test:integration' do
+  ARGV.replace([])
+  $: << File.expand_path('test/integration', File.dirname(__FILE__))
+  Dir['test/integration/*_test.rb'].sort.each do |f|
+    require File.expand_path(f, File.dirname(__FILE__))
+  end
+end
+
 desc 'Run the device-free unit tests (alias for test:unit)'
 task :test => ['test:unit']
 
