@@ -129,6 +129,7 @@ def get_github_issues
   milestones = YAML.load(res.body).sort_by { |i| Date.parse(i['due_on']) }
   milestone_entry = milestones.find { |m| m['title'] == Ruboto::VERSION.chomp('.dev') }
   raise "Milestone for version #{Ruboto::VERSION} not found." unless milestone_entry
+
   milestone = milestone_entry['number']
 
   uri = URI("#{base_uri}/issues?milestone=#{milestone}&state=all&per_page=1000")
@@ -164,6 +165,7 @@ end
 desc 'Generate release docs for a given milestone'
 task :release_docs do
   raise "\n    This task requires Ruby 1.9 or newer to parse JSON as YAML.\n\n" if RUBY_VERSION == '1.8.7'
+
   categories, grouped_issues, milestone, milestone_description, milestone_name = get_github_issues
 
   puts '=' * 80
@@ -363,11 +365,13 @@ desc 'Push the gem to RubyGems'
 task :release => [:clean, README_FILE, :release_docs, :gem] do
   output = `git status --porcelain`
   raise "Workspace not clean!\n#{output}" unless output.empty?
+
   Dir.chdir WEB_DIR do
     sh "git add -f #{RELEASE_BLOG}"
     `git commit -m "* Added release blog for Ruboto #{Ruboto::VERSION}" -- #{RELEASE_BLOG}`
     output = `git status --porcelain`
     raise "Web workspace not clean!\n#{output}" unless output.empty?
+
     sh 'git push'
   end
   sh "git tag #{Ruboto::VERSION}"
@@ -592,6 +596,7 @@ task '.travis.yml' do
 
           next if api == 25 # FIXME(uwe):  Remove when Android 7.1 is green.  No runnable ABIs on travis.
           next if api == 24 # FIXME(uwe):  Remove when Android 7.0 is green.  No space left on device on travis.
+
           # next if api == 23 # FIXME(uwe):  Remove when Android 6.0 is green.  No space left on device on travis.
           # next if api == 22 # FIXME(uwe):  Remove when Android 5.1 is green.  Must use slow ARM emulator due to missing HAXM.
           # next if api == 21 # FIXME(uwe):  Remove when Android 5.0 is green.
