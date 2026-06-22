@@ -223,7 +223,7 @@ task :release_docs do
     #{milestone_description}
 
     #{(categories.keys & grouped_issues.keys).map do |cat|
-    "#{cat}:\n
+      "#{cat}:\n
     #{grouped_issues[cat].map { |i| %Q{* Issue ##{i['number']} #{i['title'].gsub('`', "'")}#{" (#{i['user']['login']})" if i['pull_request'] && i['pull_request']['html_url']}}.wrap(2) }.join("\n")}
     "
     end.join("\n")}
