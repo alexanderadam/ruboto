@@ -18,21 +18,11 @@ Ant + JRuby 1.7 days, almost everything below is different.
     `defaultConfig` in `app/build.gradle` now.
   * `ruboto gen app` generates a Gradle project. No more Ant `build.xml`.
 
-Two rough edges to know about while the dust settles:
-
-  * `ruboto gen app` does not yet drop a gradle wrapper into the project.
-    After running it, `cd` into the app and run
-    `gradle wrapper --gradle-version 9.6.0` once. Tracked in issue #12.
-  * `ruboto gen app --with-jruby` does not auto-invoke `update_jruby`.
-    Run `ruboto gen jruby <version>` separately after gen. Tracked in
-    issue #13.
-
 ## Prerequisites
 
   * Temurin 25 (or any JDK 25 build). `java -version` should say 25.
   * Android SDK with platform 36 and build-tools 36.0.0 installed.
     `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) pointing at it.
-  * Gradle 9.6.0 on your `PATH` (only needed once, to bootstrap the wrapper).
   * JRuby 10.1.0.0. A `.ruby-version` containing `jruby-10.1.0.0` is the
     easiest way if you use a Ruby version manager.
 
@@ -45,16 +35,12 @@ ruboto gen app --package com.example.hello --name Hello --target android-36
 ```
 
 This lays down a Gradle project under `./Hello` with the Ruboto runtime
-wired in. Then bootstrap the gradle wrapper (see caveat above):
+and the bundled gradle wrapper. Pull in JRuby with whichever version
+you want (or pass `--with-jruby <version>` to `gen app` and have it
+done for you):
 
 ```bash
 cd Hello
-gradle wrapper --gradle-version 9.6.0
-```
-
-Pull in JRuby. Pick the version you want:
-
-```bash
 ruboto gen jruby 10.1.0.0
 ```
 

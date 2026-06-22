@@ -356,6 +356,12 @@ module Ruboto
           RUBY
         end
 
+        # Bundled Gradle wrapper so gradlew works out of the box.
+        FileUtils.cp_r File.join(Ruboto::ASSETS, 'gradle'), root
+        FileUtils.cp File.join(Ruboto::ASSETS, 'gradlew'), root
+        FileUtils.cp File.join(Ruboto::ASSETS, 'gradlew.bat'), root
+        FileUtils.chmod 0755, File.join(root, 'gradlew')
+
         puts "Created Gradle project structure in #{root}"
       end
 
