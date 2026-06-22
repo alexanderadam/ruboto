@@ -296,14 +296,6 @@ module Ruboto
         when LINUX
           install_package(accept_all, 'default-jdk', 'Default Java Development Kit')
         when WINDOWS
-          # FIXME(uwe):  Detect and warn if we are not "elevated" with adminstrator rights.
-          #set IS_ELEVATED=0
-          #whoami /groups | findstr /b /c:"Mandatory Label\High Mandatory Level" | findstr /c:"Enabled group" > nul: && set IS_ELEVATED=1
-          #if %IS_ELEVATED%==0 (
-          #    echo You must run the command prompt as administrator to install.
-          #    exit /b 1
-          #)
-
           puts 'Java JDK was not found.'
           unless accept_all
             print 'Would you like to download and install it? (Y/n): '
