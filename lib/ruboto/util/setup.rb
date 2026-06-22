@@ -10,7 +10,6 @@ module Ruboto
       SDK_DOWNLOAD_PAGE = 'https://developer.android.com/studio/index.html'
 
       RUBOTO_GEM_ROOT = File.expand_path '../../../..', __FILE__
-      WINDOWS_ELEVATE_CMD = "#{RUBOTO_GEM_ROOT}/bin/elevate_32.exe -c -w"
 
       #########################################
       #
