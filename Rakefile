@@ -224,7 +224,7 @@ task :release_docs do
 
     #{(categories.keys & grouped_issues.keys).map do |cat|
       "#{cat}:\n
-    #{grouped_issues[cat].map { |i| %{* Issue ##{i['number']} #{i['title'].gsub('`', "'")}#{" (#{i['user']['login']})" if i['pull_request'] && i['pull_request']['html_url']}}.wrap(2) }.join("\n")}
+    #{grouped_issues[cat].map { |i| %(* Issue ##{i['number']} #{i['title'].gsub('`', "'")}#{" (#{i['user']['login']})" if i['pull_request'] && i['pull_request']['html_url']}).wrap(2) }.join("\n")}
     "
     end.join("\n")}
     You can find a complete list of issues here:
@@ -302,7 +302,7 @@ task :stats do
   counts_per_month = Hash.new { |h, k| h[k] = Hash.new { |mh, mk| mh[mk] = 0 } }
   total = 0
 
-  %w{ruboto-core ruboto}.each do |gem|
+  %w[ruboto-core ruboto].each do |gem|
     versions_uri = URI("#{base_uri}/versions/#{gem}.yaml")
     req = Net::HTTP::Get.new(versions_uri.request_uri)
     res = https.start { |http| http.request(req) }
@@ -400,7 +400,7 @@ task 'test:device' do
   ARGV.delete_if { |a| test_pattern.include? a }
   test_pattern.map! { |t| t[5..-1] }
   $: << File.expand_path('test', File.dirname(__FILE__))
-  test_files = (test_pattern.any? ? test_pattern : %w(test/*_test.rb))
+  test_files = (test_pattern.any? ? test_pattern : %w[test/*_test.rb])
       .map { |d| Dir[d] }.flatten.sort
   if /(\d+)OF(\d+)/i =~ ENV['TEST_PART']
     part_index = $1.to_i - 1
