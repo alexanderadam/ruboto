@@ -59,10 +59,14 @@ module Ruboto
                 update_ruboto true
                 # update_icons true
                 update_classes nil, 'exclude'
-                # if with_jruby
-                #   update_jruby true, with_jruby
-                #   # update_dx_jar true
-                # end
+                if params['with-jruby'].given?
+                  begin
+                    update_jruby true, with_jruby
+                  rescue => e
+                    warn "update_jruby failed: #{e.message}. Run 'ruboto gen jruby #{with_jruby}' manually."
+                  end
+                  # update_dx_jar true
+                end
                 update_core_classes 'exclude'
 
                 # log_action('Generating the default Activity and script') do
@@ -138,6 +142,14 @@ module Ruboto
                   update_ruboto true
                   update_classes nil, 'exclude'
                   update_core_classes 'exclude'
+
+                  if params['with-jruby'].given?
+                    begin
+                      update_jruby true, with_jruby
+                    rescue => e
+                      warn "update_jruby failed: #{e.message}. Run 'ruboto gen jruby #{with_jruby}' manually."
+                    end
+                  end
 
                   update_manifest min_sdk_level, target_level
 
