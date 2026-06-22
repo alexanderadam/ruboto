@@ -534,7 +534,7 @@ task :get_jruby_jars_snapshot do
   https.verify_mode = OpenSSL::SSL::VERIFY_NONE
   req = Net::HTTP::Get.new("https://#{download_host}/#{download_dir}/")
   index = https.start { |http| http.request(req) }.body
-  all_gems = index.scan(/jruby-jars-.*?.gem/).sort_by{|v| Gem::Version.new(v[11..-5])}
+  all_gems = index.scan(/jruby-jars-.*?.gem/).sort_by {|v| Gem::Version.new(v[11..-5])}
   gem = all_gems.last
   FileUtils.rm_rf Dir['jruby-jars-*.gem']
   print "Downloading #{gem}: \r"
