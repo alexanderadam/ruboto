@@ -18,10 +18,10 @@ module Ruboto
       # Core Set up Method
       #
 
-      def setup_ruboto(accept_all, api_levels = [SdkVersions::DEFAULT_TARGET_SDK], upgrade_haxm = false)
+      def setup_ruboto(accept_all, api_levels = [SdkVersions::DEFAULT_TARGET_SDK])
         @platform_sdk_loc = {}
         api_levels = [project_api_level, *api_levels].compact.uniq
-        install_all(accept_all, api_levels, upgrade_haxm) unless check_all(api_levels, upgrade_haxm)
+        install_all(accept_all, api_levels) unless check_all(api_levels)
         config_path(accept_all)
       end
 
@@ -171,7 +171,7 @@ module Ruboto
       # Check Methods
       #
 
-      def check_all(api_levels, update = false)
+      def check_all(api_levels)
         @existing_paths ||= []
         @missing_paths ||= []
 
@@ -189,7 +189,7 @@ module Ruboto
         @missing_paths.uniq!
 
         puts
-        ok = @java_loc && @javac_loc && @ant_loc && @android_loc && @emulator_loc && haxm_ok?(update) &&
+        ok = @java_loc && @javac_loc && @ant_loc && @android_loc && @emulator_loc &&
             @adb_loc && @dx_loc && @platform_sdk_loc.all? { |_, path| !path.nil? }
         puts "    #{ok ? '*** Ruboto setup is OK! ***' : '!!! Ruboto setup is NOT OK !!!'}\n\n"
         ok
@@ -312,15 +312,14 @@ module Ruboto
       # Install Methods
       #
 
-      def install_all(accept_all, api_levels, upgrade_haxm)
+      def install_all(accept_all, api_levels)
         install_java(accept_all) unless @java_loc && @javac_loc
         install_ant(accept_all) unless @ant_loc
         install_android_sdk(accept_all) unless @android_loc
 
         # build-tools, platform-tools, tools, and haxm
         install_android_tools(accept_all) unless @dx_loc && @adb_loc && @emulator_loc && @haxm_installer_loc
-        install_haxm(accept_all) unless haxm_ok?(upgrade_haxm)
-        # download_and_upgrade_haxm(true) if upgrade_haxm
+        install_haxm(accept_all) unless haxm_ok?(false)
 
         if @android_loc
           api_levels.each do |api_level|

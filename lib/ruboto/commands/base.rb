@@ -446,13 +446,8 @@ module Ruboto
               description 'answer "yes" to all interactive questions.  Will automatically install needed components.'
             }
 
-            option('update', 'u') {
-                description 'updates intel haxm'
-            }
-
             def run
-              update = params['update'].value
-              setup_ruboto(params['yes'].value, params['target'].values, update)
+              setup_ruboto(params['yes'].value, params['target'].values)
             end
           end
 
