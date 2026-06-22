@@ -398,7 +398,7 @@ task 'test:device' do
   FileUtils.rm_rf Dir['tmp/RubotoTestApp_template*']
   test_pattern = ARGV.grep(/^TEST=.*$/)
   ARGV.delete_if { |a| test_pattern.include? a }
-  test_pattern.map! { |t| t[5..-1] }
+  test_pattern.map! { |t| t[5..] }
   $: << File.expand_path('test', File.dirname(__FILE__))
   test_files = (test_pattern.any? ? test_pattern : %w[test/*_test.rb])
       .map { |d| Dir[d] }.flatten.sort
@@ -413,7 +413,7 @@ task 'test:device' do
     puts "Running tests #{start_index + 1}-#{end_index + 1} of #{total_tests}"
   end
   test_files.each do |f|
-    require f.chomp('.rb')[5..-1]
+    require f.chomp('.rb')[5..]
   end
 end
 
